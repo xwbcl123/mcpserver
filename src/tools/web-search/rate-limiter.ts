@@ -1,4 +1,4 @@
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 import { logger } from '../../utils/logger.js';
 
 /**
@@ -12,7 +12,7 @@ export class RateLimiter {
 
   constructor() {
     // Get rate limit from environment or use defaults
-    const env = getEnv();
+    const env = getOptionalEnv();
     this.limit = parseInt(env.WEB_SEARCH_RATE_LIMIT || '5', 10);
     this.windowMs = parseInt(env.WEB_SEARCH_RATE_WINDOW_MS || '1000', 10); // Default 1 second
     this.retryAfterMs = parseInt(env.WEB_SEARCH_RETRY_AFTER_MS || '1000', 10); // Default 1 second

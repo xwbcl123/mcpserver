@@ -1,4 +1,4 @@
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 import { logger } from '../../utils/logger.js';
 import { SearchWebResult } from './types.js';
 import { searchWeb } from './client.js';
@@ -40,7 +40,7 @@ export async function generateAnswerWithSonar(params: SonarSearchParams): Promis
     const searchResults = await searchWeb(params);
 
     // Get API key
-    const env = getEnv();
+    const env = getOptionalEnv();
     if (!env.PERPLEXITY_API_KEY) {
       throw new Error('PERPLEXITY_API_KEY is not configured');
     }
@@ -106,7 +106,8 @@ export async function generateAnswerWithSonar(params: SonarSearchParams): Promis
 async function makeSonarRequest(apiKey: string, payload: any): Promise<any> {
   try {
     // Get timeout from environment or use default
-    const timeout = parseInt(getEnv().WEB_SEARCH_TIMEOUT_MS || '10000', 10);
+    const env = getOptionalEnv();
+    const timeout = parseInt(env.WEB_SEARCH_TIMEOUT_MS || '10000', 10);
 
     // Prepare request payload for Sonar API
     const sonarPayload = {

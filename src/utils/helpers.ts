@@ -21,6 +21,21 @@ export interface EnvConfig {
   WEB_SEARCH_TIMEOUT_MS?: string;
 }
 
+export interface OptionalEnvConfig {
+  GLM_API_KEY?: string;
+  GLM_IMAGE_MODEL?: string;
+  GLM_VIDEO_MODEL?: string;
+  GLM_GENERATION_MODEL?: string;
+  SIYUAN_API_TOKEN?: string;
+  SIYUAN_API_BASE?: string;
+  PERPLEXITY_API_KEY?: string;
+  WEB_SEARCH_CACHE_TTL?: string;
+  WEB_SEARCH_RATE_LIMIT?: string;
+  WEB_SEARCH_RATE_WINDOW_MS?: string;
+  WEB_SEARCH_RETRY_AFTER_MS?: string;
+  WEB_SEARCH_TIMEOUT_MS?: string;
+}
+
 export function getEnv(): EnvConfig {
   const envConfig: Record<string, string | undefined> = { ...process.env };
 
@@ -38,6 +53,41 @@ export function getEnv(): EnvConfig {
 
   if (!envConfig.GLM_API_KEY) {
     throw new Error('GLM_API_KEY environment variable is required');
+  }
+
+  return {
+    GLM_API_KEY: envConfig.GLM_API_KEY,
+    GLM_IMAGE_MODEL: envConfig.GLM_IMAGE_MODEL,
+    GLM_VIDEO_MODEL: envConfig.GLM_VIDEO_MODEL,
+    GLM_GENERATION_MODEL: envConfig.GLM_GENERATION_MODEL,
+    SIYUAN_API_TOKEN: envConfig.SIYUAN_API_TOKEN,
+    SIYUAN_API_BASE: envConfig.SIYUAN_API_BASE || 'http://127.0.0.1:6806',
+    PERPLEXITY_API_KEY: envConfig.PERPLEXITY_API_KEY,
+    WEB_SEARCH_CACHE_TTL: envConfig.WEB_SEARCH_CACHE_TTL,
+    WEB_SEARCH_RATE_LIMIT: envConfig.WEB_SEARCH_RATE_LIMIT,
+    WEB_SEARCH_RATE_WINDOW_MS: envConfig.WEB_SEARCH_RATE_WINDOW_MS,
+    WEB_SEARCH_RETRY_AFTER_MS: envConfig.WEB_SEARCH_RETRY_AFTER_MS,
+    WEB_SEARCH_TIMEOUT_MS: envConfig.WEB_SEARCH_TIMEOUT_MS,
+  };
+}
+
+/**
+ * Get environment configuration without requiring GLM_API_KEY
+ * This is useful for light versions that don't need Big Model functionality
+ */
+export function getOptionalEnv(): OptionalEnvConfig {
+  const envConfig: Record<string, string | undefined> = { ...process.env };
+
+  const envPaths = [
+    path.join(process.cwd(), '.env'),
+    path.join(path.dirname(import.meta.dirname),'../', '.env'),
+  ];
+
+  for (const envPath of envPaths) {
+    if (fs.existsSync(envPath)) {
+      const env = dotenv.parse(fs.readFileSync(envPath));
+      Object.assign(envConfig, env);
+    }
   }
 
   return {

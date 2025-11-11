@@ -4,7 +4,7 @@ import { createErrorResponse, createSuccessResponse } from '../../utils/common.j
 import { logger } from '../../utils/logger.js';
 import { searchWeb } from './client.js';
 import { generateAnswerWithSonar } from './sonar-client.js';
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 
 // Define the input schema for advanced web search
 const advancedWebSearchInputSchema = z.object({
@@ -37,7 +37,7 @@ export async function performAdvancedWebSearch(params: AdvancedWebSearchInput) {
     const validatedParams = advancedWebSearchInputSchema.parse(params);
 
     // Check if required API keys are configured
-    const env = getEnv();
+    const env = getOptionalEnv();
     if (!env.PERPLEXITY_API_KEY) {
       return createErrorResponse('PERPLEXITY_API_KEY is not configured in environment variables');
     }

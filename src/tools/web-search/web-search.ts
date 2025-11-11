@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createErrorResponse, createSuccessResponse } from '../../utils/common.js';
 import { logger } from '../../utils/logger.js';
 import { searchWeb } from './client.js';
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 
 // Define the input schema for web search
 const webSearchInputSchema = z.object({
@@ -28,7 +28,7 @@ export async function performWebSearch(params: WebSearchInput) {
     const validatedParams = webSearchInputSchema.parse(params);
 
     // Check if Perplexity API key is configured
-    const env = getEnv();
+    const env = getOptionalEnv();
     if (!env.PERPLEXITY_API_KEY) {
       return createErrorResponse('PERPLEXITY_API_KEY is not configured in environment variables');
     }

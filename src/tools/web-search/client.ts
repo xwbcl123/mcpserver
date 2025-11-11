@@ -1,4 +1,4 @@
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 import { logger } from '../../utils/logger.js';
 import { SearchWebResult } from './types.js';
 import { Cache } from './cache.js';
@@ -58,7 +58,7 @@ export async function searchWeb(params: SearchWebParams): Promise<SearchWebResul
     }
 
     // Get API key
-    const env = getEnv();
+    const env = getOptionalEnv();
     if (!env.PERPLEXITY_API_KEY) {
       throw new Error('PERPLEXITY_API_KEY is not configured');
     }
@@ -166,7 +166,8 @@ export async function searchWeb(params: SearchWebParams): Promise<SearchWebResul
 async function makePerplexityRequest(apiKey: string, payload: any): Promise<any> {
   try {
     // Get timeout from environment or use default
-    const timeout = parseInt(getEnv().WEB_SEARCH_TIMEOUT_MS || '10000', 10);
+    const env = getOptionalEnv();
+    const timeout = parseInt(env.WEB_SEARCH_TIMEOUT_MS || '10000', 10);
 
     // Make API request with timeout and retry
     const response = await withRetry(async () => {

@@ -1,4 +1,4 @@
-import { getEnv } from '../../utils/helpers.js';
+import { getOptionalEnv } from '../../utils/helpers.js';
 import { logger } from '../../utils/logger.js';
 
 // Define cache entry interface
@@ -17,7 +17,7 @@ export class Cache {
 
   constructor() {
     this.cache = new Map<string, CacheEntry>();
-    const env = getEnv();
+    const env = getOptionalEnv();
     this.defaultTtl = this.parseTtlFromEnv(env.WEB_SEARCH_CACHE_TTL || '30'); // Default 30 minutes
     this.startCleanupInterval();
   }
